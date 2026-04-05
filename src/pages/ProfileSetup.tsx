@@ -16,7 +16,7 @@ interface ProfileData {
   timeAvailability: string;
 }
 
-const API_URL = "http://localhost:5000/api/profile"; // New profile endpoint
+const API_URL = "http://localhost:5001/api/profile"; // New profile endpoint
 
 const ProfileSetup = () => {
   const [profileData, setProfileData] = useState<ProfileData>({
@@ -30,20 +30,23 @@ const ProfileSetup = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const toggleArrayItem = (array: string[], item: string) => {
-    // Logic to ensure 'none' is exclusive for Health Conditions
-    if (array === profileData.healthConditions) {
-        if (item === 'none') {
-            return array.includes('none') ? [] : ['none'];
-        } else if (array.includes('none') && item !== 'none') {
-            array = array.filter(i => i !== 'none');
-        }
+  const toggleArrayItem = (array: string[], item: string, isHealth = false) => {
+  // Special rule for health conditions
+  if (isHealth) {
+    if (item === "none") {
+      return array.includes("none") ? [] : ["none"];
     }
-    
-    return array.includes(item)
-      ? array.filter((i) => i !== item)
-      : [...array, item];
-  };
+    // If selecting anything else while "none" exists → remove none
+    if (array.includes("none")) {
+      return [item];
+    }
+  }
+
+  // Normal toggle logic
+  return array.includes(item)
+    ? array.filter((i) => i !== item)
+    : [...array, item];
+};
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,6 +140,7 @@ const ProfileSetup = () => {
                           dietaryRestrictions: toggleArrayItem(
                             profileData.dietaryRestrictions,
                             item.id
+                           
                           ),
                         })
                       }
@@ -176,7 +180,8 @@ const ProfileSetup = () => {
                           ...profileData,
                           healthConditions: toggleArrayItem(
                             profileData.healthConditions,
-                            item.id
+                            item.id,
+                            true
                           ),
                         })
                       }
@@ -243,6 +248,7 @@ const ProfileSetup = () => {
                             cuisineTypes: toggleArrayItem(
                               profileData.cuisineTypes,
                               item.id
+                             
                             ),
                           })
                         }
